@@ -1,0 +1,924 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Procurement and Disbursement System</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Figtree:wght@500;600;700&display=swap"
+    />
+    <style>
+      :root {
+        --bg: #e4eae6;
+        --bar: #16342d;
+        --ac: #2c8a64;
+        --tint: #e8f3ec;
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #0e1815;
+          --bar: #091410;
+        }
+      }
+      :root[data-theme="dark"] {
+        --bg: #0e1815;
+        --bar: #091410;
+      }
+      html {
+        scroll-padding-top: env(safe-area-inset-top, 0px);
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        font-family: Figtree, system-ui, sans-serif;
+      }
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0 0 auto;
+        height: env(safe-area-inset-top, 0px);
+        background: var(--bar);
+        z-index: 10;
+      }
+      .bar {
+        position: sticky;
+        top: env(safe-area-inset-top, 0px);
+        background: var(--bar);
+        padding: 10px 12px 8px;
+        z-index: 9;
+        box-shadow: 0 2px 14px #0005;
+      }
+      .top,
+      .tabs {
+        display: flex;
+        gap: 6px;
+        max-width: 1120px;
+        margin: 0 auto;
+      }
+      .top {
+        align-items: center;
+        flex-wrap: wrap;
+        margin-bottom: 8px;
+      }
+      .tabs,
+      .act {
+        overflow-x: auto;
+      }
+      .brand {
+        font-weight: 700;
+        font-size: 17px;
+        color: #fff;
+      }
+      #dbs {
+        font-size: 11px;
+        color: #9fc4b6;
+      }
+      .act {
+        display: flex;
+        gap: 6px;
+        margin-left: auto;
+      }
+      .bar button {
+        border: 0;
+        border-radius: 999px;
+        padding: 7px 14px;
+        font:
+          600 13px Figtree,
+          system-ui,
+          sans-serif;
+        background: #ffffff1f;
+        color: #e9f3ee;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .bar button:hover {
+        background: #ffffff36;
+      }
+      .bar button.on {
+        background: #fff;
+        color: #16342d;
+      }
+      .bar .p {
+        background: #f0c14b;
+        color: #2a2200;
+      }
+      .bar .p:hover {
+        background: #f6cf6a;
+      }
+      .bar button:focus-visible {
+        outline: 2px solid #f0c14b;
+        outline-offset: 2px;
+      }
+      .form {
+        display: none;
+        background: #fff;
+        color: #000;
+        font-family: "Libre Baskerville", Georgia, "Times New Roman", serif;
+        max-width: 860px;
+        margin: 18px auto;
+        padding: 24px 28px;
+        border-radius: 4px;
+        box-shadow:
+          0 1px 2px #0003,
+          0 14px 36px #0002;
+        overflow-x: auto;
+        font-size: 13.5px;
+        line-height: 1.35;
+      }
+      .form.on {
+        display: block;
+      }
+      .land {
+        max-width: 1120px;
+        page: land;
+      }
+      .pg {
+        min-width: 720px;
+      }
+      .land .pg {
+        min-width: 980px;
+      }
+      @page {
+        size: A4;
+        margin: 10mm;
+      }
+      @page land {
+        size: A4 landscape;
+        margin: 10mm;
+      }
+      h2 {
+        text-align: center;
+        font-size: 18px;
+        letter-spacing: 0.06em;
+        margin: 6px 0 10px;
+      }
+      .ap {
+        text-align: right;
+        font-style: italic;
+      }
+      .ctr {
+        text-align: center;
+      }
+      .hd {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 22px;
+        padding: 3px 0;
+      }
+      .hd > .fl {
+        flex: 1 1 220px;
+      }
+      .fl {
+        display: flex;
+        gap: 6px;
+        align-items: flex-end;
+        margin: 3px 0;
+      }
+      .f {
+        flex: 1;
+        border-bottom: 1px solid #000;
+        min-width: 40px;
+        min-height: 1.2em;
+        outline: 0;
+      }
+      .il {
+        display: inline-block;
+        min-width: 70px;
+      }
+      .ml {
+        display: block;
+        min-height: 3.4em;
+      }
+      .bx {
+        border: 1.5px solid #000;
+        padding: 4px 8px;
+        margin-top: -1.5px;
+      }
+      .g2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+      .g2 > .bx + .bx {
+        margin-left: -1.5px;
+      }
+      .ck {
+        margin-right: 14px;
+        white-space: nowrap;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+        border: 1.5px solid #000;
+      }
+      td,
+      th {
+        border: 1px solid #000;
+        padding: 3px 4px;
+        font-size: 12px;
+        word-break: break-word;
+        vertical-align: top;
+        outline: 0;
+      }
+      td {
+        height: 1.9em;
+      }
+      th {
+        text-align: center;
+        background: #f3f6f4;
+      }
+      th.l {
+        text-align: left;
+      }
+      .r {
+        text-align: right;
+      }
+      .c {
+        background: var(--tint);
+      }
+      .sg {
+        margin: 16px 8px 2px;
+        text-align: center;
+      }
+      .sg small,
+      .cn {
+        font-size: 11px;
+      }
+      [data-p]:empty:before {
+        content: attr(data-p);
+      }
+      tbody tr:hover td:not(.c) {
+        background: #f7fbf8;
+      }
+      td:focus,
+      .f:focus {
+        background: #fff6cf;
+        box-shadow: inset 0 0 0 2px var(--ac);
+      }
+      input[type="checkbox"] {
+        accent-color: var(--ac);
+      }
+      .md,
+      .ctl {
+        font:
+          600 12px Figtree,
+          system-ui,
+          sans-serif;
+        color: var(--ac);
+      }
+      .ctl {
+        display: flex;
+        gap: 14px;
+        margin-bottom: 8px;
+      }
+      #seg {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 10px;
+      }
+      #seg button,
+      .ac button {
+        font:
+          600 12px Figtree,
+          system-ui,
+          sans-serif;
+        border: 1px solid #16342d;
+        background: #fff;
+        color: #16342d;
+        border-radius: 999px;
+        padding: 4px 11px;
+        cursor: pointer;
+        margin-right: 4px;
+      }
+      #seg button.on {
+        background: #16342d;
+        color: #fff;
+      }
+      .wn {
+        background: #fdecec;
+        border: 1px solid #e6a3a3;
+        border-radius: 4px;
+        padding: 5px 8px;
+        font: 12px system-ui;
+        margin-top: 4px;
+      }
+      .wn:empty {
+        display: none;
+      }
+      #toast {
+        position: fixed;
+        left: 50%;
+        bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+        transform: translateX(-50%);
+        background: #16342d;
+        color: #fff;
+        padding: 9px 16px;
+        border-radius: 999px;
+        font:
+          600 13px Figtree,
+          system-ui,
+          sans-serif;
+        z-index: 20;
+      }
+      @media (max-width: 600px) {
+        .form {
+          margin: 10px 0;
+          border-radius: 0;
+          padding: 14px;
+        }
+        .brand {
+          font-size: 15px;
+        }
+      }
+      @media print {
+        :root {
+          padding: 0;
+        }
+        body {
+          background: #fff;
+        }
+        .bar,
+        body::before,
+        .wn,
+        .md,
+        .ctl,
+        #toast {
+          display: none !important;
+        }
+        .form {
+          display: none !important;
+          box-shadow: none;
+          margin: 0;
+          padding: 0;
+          overflow: visible;
+          max-width: none;
+          border-radius: 0;
+        }
+        .form.on {
+          display: block !important;
+        }
+        .pg {
+          min-width: 0 !important;
+        }
+        .c,
+        th {
+          background: none !important;
+        }
+        td:focus,
+        .f:focus {
+          box-shadow: none;
+          background: none;
+        }
+      }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  </head>
+  <body>
+    <div class="bar">
+      <div class="top">
+        <b class="brand">Procurement and Disbursement</b
+        ><span id="dbs">Database: connecting</span>
+        <div class="act">
+          <button data-b="new" onclick="act('new')">New</button
+          ><button data-b="row" onclick="act('row')">+ Row</button
+          ><button data-b="save" onclick="act('save')">Save</button
+          ><button data-b="print" class="p" onclick="act('print')">
+            Print / Save PDF
+          </button>
+        </div>
+      </div>
+      <div class="tabs" id="tabs"></div>
+    </div>
+    <main id="m"></main>
+    <div id="toast" hidden></div>
+    <script>
+      const $ = (s, r = document) => r.querySelector(s),
+        $$ = (s, r = document) => [...r.querySelectorAll(s)];
+      const num = (t) =>
+        parseFloat(
+          String(t.textContent !== undefined ? t.textContent : t).replace(
+            /[^0-9.\-]/g,
+            "",
+          ),
+        ) || 0;
+      const fmt = (v) =>
+        v.toLocaleString("en-US", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        });
+      const put = (t, v, s = v) => (t.textContent = s ? fmt(v) : "");
+      const R = (t) => $$("tbody tr", t),
+        sum = (t, i) => R(t).reduce((s, r) => s + num(r.cells[i]), 0);
+      const pd = (s) => {
+          const t = Date.parse(s);
+          return isNaN(t) ? 0 : t;
+        },
+        pi = (v) => (v ? new Date(v + "T00:00").getTime() : 0);
+      const fd = (t) =>
+        new Date(t).toLocaleDateString("en-US", {
+          month: "long",
+          day: "numeric",
+          year: "numeric",
+        });
+      const toast = (m) => {
+        const t = $("#toast");
+        t.textContent = m;
+        t.hidden = false;
+        clearTimeout(toast.t);
+        toast.t = setTimeout(() => (t.hidden = true), 2600);
+      };
+      const o =
+          "One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve Thirteen Fourteen Fifteen Sixteen Seventeen Eighteen Nineteen".split(
+            " ",
+          ),
+        tn = "_ _ Twenty Thirty Forty Fifty Sixty Seventy Eighty Ninety".split(
+          " ",
+        ),
+        un = ["", "Thousand", "Million", "Billion"];
+      const g = (n) =>
+        n < 20
+          ? o[n - 1] || ""
+          : n < 100
+            ? tn[(n / 10) | 0] + (n % 10 ? "-" + o[(n % 10) - 1] : "")
+            : o[((n / 100) | 0) - 1] +
+              " Hundred" +
+              (n % 100 ? " " + g(n % 100) : "");
+      const words = (v) => {
+        let p = Math.floor(v),
+          c = Math.round((v - p) * 100);
+        if (!p && !c) return "";
+        const r = [];
+        for (let i = 0; p; p = Math.floor(p / 1000), i++) {
+          const x = p % 1000;
+          if (x) r.unshift(g(x) + (i ? " " + un[i] : ""));
+        }
+        return (
+          (r.join(" ") || "Zero") +
+          " Pesos" +
+          (c ? " and " + c + "/100" : " Only")
+        );
+      };
+      const e = () => "<td contenteditable></td>",
+        row = (s) =>
+          "<tr>" +
+          [...s]
+            .map((ch) =>
+              ch == "c"
+                ? '<td class="c r"></td>'
+                : ch == "n"
+                  ? '<td contenteditable inputmode="decimal" class="r"></td>'
+                  : e(),
+            )
+            .join("") +
+          "</tr>",
+        cg = (a) => {
+          const s = a.reduce((x, y) => x + y);
+          return a
+            .map((x) => `<col style="width:${((x / s) * 100).toFixed(1)}%">`)
+            .join("");
+        },
+        th = (...a) =>
+          "<tr>" +
+          a
+            .map((x) =>
+              Array.isArray(x) ? `<th ${x[1]}>${x[0]}</th>` : `<th>${x}</th>`,
+            )
+            .join("") +
+          "</tr>",
+        tb = (h, s, n, ft, w) =>
+          `<table data-s="${s}"><colgroup>${cg(w)}</colgroup><thead>${h}</thead><tbody>${row(s).repeat(n)}</tbody><tfoot>${ft || ""}</tfoot></table>`,
+        f = (l, k) =>
+          `<span class="fl">${l}<span class="f" contenteditable${k ? ` data-f="${k}"` : ""}></span></span>`,
+        sg = (l) =>
+          `<div class="sg"><div class="f" contenteditable></div><small>${l}</small></div>`,
+        ap = (n) => `<div class="md"></div><div class="ap">Appendix ${n}</div>`,
+        h = (t) => `<h2>${t}</h2>`,
+        il = () => '<span class="f il" contenteditable></span>',
+        ck = (l) => `<label class="ck"><input type="checkbox"> ${l}</label>`,
+        tot = (span, l, cls) =>
+          `<tr><td colspan="${span}" class="r"><b>${l}</b></td><td class="c r ${cls}"></td></tr>`,
+        sgt = (rows, hd) =>
+          `<table><colgroup><col style="width:24%"><col>${hd ? "<col>" : ""}</colgroup>${hd || ""}${rows.map((x) => `<tr><th class="l">${x}</th>${e()}${hd ? e() : ""}</tr>`).join("")}</table>`;
+      const F = {
+        rec: () =>
+          `<h2 style="margin-top:0">Saved Records</h2><div id="seg"><button data-k="pr">Purchase Requests</button><button data-k="po">Purchase Orders</button><button data-k="dv">Disbursement Vouchers</button></div><table><colgroup>${cg([20, 14, 34, 16, 18])}</colgroup><thead>${th("No.", "Date", "Payee / Supplier / Office", "Amount", "")}</thead><tbody id="rb"></tbody></table><p id="rn" class="cn"></p>`,
+        pr: () =>
+          ap(60) +
+          h("PURCHASE REQUEST") +
+          `<div class="hd">${f("<b>Entity Name:</b>")}${f("<b>Fund Cluster:</b>")}</div><div class="bx"><div class="hd">${f("Office/Section:", "name")}${f("PR No.:", "no")}${f("Date:", "date")}</div>${f("Responsibility Center Code:")}</div>` +
+          tb(
+            th(
+              "Stock/ Property No.",
+              "Unit",
+              "Item Description",
+              "Quantity",
+              "Unit Cost",
+              "Total Cost",
+            ),
+            "eeennc",
+            15,
+            tot(5, "Total", "T"),
+            [14, 9, 37, 11, 13, 16],
+          ) +
+          `<div class="bx"><b>Purpose:</b><div class="f ml" contenteditable></div></div>` +
+          sgt(
+            ["Signature:", "Printed Name:", "Designation:"],
+            "<tr><td></td><th>Requested by:</th><th>Approved by:</th></tr>",
+          ),
+        po: () =>
+          ap(61) +
+          h("PURCHASE ORDER") +
+          `<div class="ctr"><b class="f" style="display:block" contenteditable data-p="Entity Name"></b></div>` +
+          `<div class="g2"><div class="bx">${f("Supplier:", "name")}${f("Address:")}${f("TIN:")}</div><div class="bx">${f("P.O. No.:", "no")}${f("Date:", "date")}${f("Mode of Procurement:")}</div></div>` +
+          `<div class="bx">Gentlemen:<br>&emsp;Please furnish this Office the following articles subject to the terms and conditions contained herein:</div>` +
+          `<div class="g2"><div class="bx">${f("Place of Delivery:")}${f("Date of Delivery:")}</div><div class="bx">${f("Delivery Term:")}${f("Payment Term:")}</div></div>` +
+          tb(
+            th(
+              "Stock/ Property No.",
+              "Unit",
+              "Description",
+              "Quantity",
+              "Unit Cost",
+              "Amount",
+            ),
+            "eeennc",
+            12,
+            '<tr><td colspan="3"><b>(Total Amount in Words)</b><div class="W"></div></td><td colspan="2" class="r"><b>Total</b></td><td class="c r T"></td></tr>',
+            [14, 9, 37, 11, 13, 16],
+          ) +
+          `<div class="bx">In case of failure to make the full delivery within the time specified above, a penalty of one-tenth (1/10) of one percent for every day of delay shall be imposed on the undelivered item/s.</div>` +
+          `<div class="g2"><div class="bx">Conforme:${sg("Signature over Printed Name of Supplier")}${sg("Date")}</div><div class="bx">Very truly yours,${sg("Signature over Printed Name of Authorized Official")}${sg("Designation")}</div></div>` +
+          `<div class="g2"><div class="bx">${f("<b>Fund Cluster:</b>")}${f("<b>Funds Available:</b>")}${sg("Signature over Printed Name of Chief Accountant/Head of Accounting Division/Unit")}</div><div class="bx">${f("<b>ORS/BURS No.:</b>")}${f("<b>Date of the ORS/BURS:</b>")}${f("<b>Amount:</b>")}</div></div>`,
+        dv: () =>
+          ap(32) +
+          `<div class="bx"><div class="ctr"><b class="f" style="display:block" contenteditable data-p="Entity Name"></b></div>${h("DISBURSEMENT VOUCHER")}<div class="hd">${f("Fund Cluster:")}${f("Date:", "date")}${f("DV No.:", "no")}</div></div>` +
+          `<div class="bx"><b>Mode of Payment</b> &nbsp;${["MDS Check", "Commercial Check", "ADA"].map(ck).join("")}<label class="ck"><input type="checkbox"> Others (please specify) ${il()}</label></div>` +
+          `<div class="bx"><div class="hd">${f("<b>Payee:</b>", "name")}${f("TIN/Employee No.:")}${f("ORS/BURS No.:", "ors")}</div>${f("<b>Address:</b>")}</div>` +
+          tb(
+            th("Particulars", "Responsibility Center", "MFO/PAP", "Amount"),
+            "eeen",
+            6,
+            tot(3, "Amount Due", "T"),
+            [50, 16, 14, 20],
+          ) +
+          `<div class="bx"><b>A.</b> Certified: Expenses/Cash Advance necessary, lawful and incurred under my direct supervision.${sg("Printed Name, Designation and Signature of Supervisor")}</div><div class="bx"><b>B. Accounting Entry:</b></div>` +
+          tb(
+            th("Account Title", "UACS Code", "Debit", "Credit"),
+            "eenn",
+            4,
+            "",
+            [46, 18, 18, 18],
+          ) +
+          `<div class="g2"><div class="bx"><b>C. Certified:</b><br>${["Cash available", "Subject to Authority to Debit Account (when applicable)", "Supporting documents complete and amount claimed proper"].map((x) => ck(x) + "<br>").join("")}${sgt(["Signature", "Printed Name", "Position", "Date"])}<small class="cn">Head, Accounting Unit/Authorized Representative</small></div><div class="bx"><b>D. Approved for Payment</b><br><br><br><br>${sgt(["Signature", "Printed Name", "Position", "Date"])}<small class="cn">Agency Head/Authorized Representative</small></div></div>` +
+          `<div class="bx"><b>E. Receipt of Payment</b><div class="hd">${f("Check/ADA No.:", "chk")}${f("Date:", "chkd")}${f("Bank Name &amp; Account Number:")}</div><div class="hd">${f("Signature:")}${f("Date:")}${f("Printed Name:")}</div><div class="hd">${f("Official Receipt No. &amp; Date/Other Documents:")}${f("JEV No.:")}${f("Date:")}</div></div>`,
+        rep: () =>
+          `<div class="ctl"><label>From <input type="date" id="rf"></label><label>To <input type="date" id="rt"></label><span>Pili ng petsa para i-filter ang report (ayon sa check date)</span></div>` +
+          h("REPORT OF CHECKS ISSUED") +
+          `<div class="ctr">Period Covered: <b id="per"></b></div><div class="hd">${f("<b>Entity Name:</b>")}${f("Report No.:")}</div><div class="hd">${f("<b>Fund Cluster:</b>")}${f("Sheet No.:")}</div><div class="hd">${f("Bank Name/Account No.:")}</div>` +
+          `<table><colgroup>${cg([9, 8, 11, 12, 17, 12, 22, 11])}</colgroup><thead>${th(["Check", "colspan=3"], ["ORS/BURS No.", "rowspan=2"], ["Payee", "rowspan=2"], ["UACS Object Code", "rowspan=2"], ["Nature of Payment", "rowspan=2"], ["Amount", "rowspan=2"]) + th("Date", "Serial No.", "DV/Payroll No.")}</thead><tbody id="rpb"></tbody><tfoot><tr><td colspan="7" class="r"><b>Grand Total</b></td><td class="r"><b id="rtot"></b></td></tr></tfoot></table><div class="hd" style="margin-top:14px">${f("Name of Certifier:")}${f("Position:")}</div>`,
+      };
+      const ld = 0;
+      const C = {
+        pr: (fm) => {
+          const t = $("table", fm);
+          R(t).forEach((r) => {
+            const c = r.cells;
+            put(c[5], num(c[3]) * num(c[4]));
+          });
+          put($(".T", t), sum(t, 5));
+        },
+        po: (fm) => {
+          const t = $("table", fm);
+          R(t).forEach((r) => {
+            const c = r.cells;
+            put(c[5], num(c[3]) * num(c[4]));
+          });
+          const s = sum(t, 5);
+          put($(".T", t), s);
+          $(".W", t).textContent = words(s);
+        },
+        dv: (fm) => put($(".T", fm), sum($("table", fm), 3)),
+        rec: () => {},
+        rep: () => renderRep(),
+      };
+      const tabs = [
+        ["rec", "Records"],
+        ["pr", "PR"],
+        ["po", "PO"],
+        ["dv", "DV"],
+        ["rep", "Report of Checks Issued"],
+      ];
+      const BT = {
+        rec: [],
+        pr: ["new", "row", "save", "print"],
+        po: ["new", "row", "save", "print"],
+        dv: ["new", "row", "save", "print"],
+        rep: ["print"],
+      };
+      const LBL = { pr: "PR", po: "PO", dv: "DV" },
+        RC = { pr: [], po: [], dv: [] };
+      let DB = null,
+        cur = {},
+        tab = "pr",
+        rk = "dv";
+      $("#tabs").innerHTML = tabs
+        .map(([k, n]) => `<button data-k="${k}">${n}</button>`)
+        .join("");
+      $("#m").innerHTML = tabs
+        .map(
+          ([k]) =>
+            `<section class="form${k == "rep" ? " land" : ""}" data-k="${k}"><div class="pg">${F[k]()}</div></section>`,
+        )
+        .join("");
+      const fmOf = (k) => $(`.form[data-k=${k}]`);
+      const dvf = fmOf("dv"),
+        dt = $$("table[data-s]", dvf);
+      dt[0].querySelector("tbody td").dataset.f = "part";
+      dt[1].querySelector("tbody tr").cells[1].dataset.f = "uacs";
+      function show(k) {
+        tab = k;
+        $$(".form").forEach((x) => x.classList.toggle("on", x.dataset.k == k));
+        $$("#tabs button").forEach((x) =>
+          x.classList.toggle("on", x.dataset.k == k),
+        );
+        $$(".act button").forEach(
+          (b) => (b.hidden = !BT[k].includes(b.dataset.b)),
+        );
+        if (k == "rec") renderRecs();
+        if (k == "rep") renderRep();
+        scrollTo(0, 0);
+      }
+      $("#tabs").onclick = (ev) =>
+        ev.target.dataset.k && show(ev.target.dataset.k);
+      const addTo = (t) =>
+        $("tbody", t).insertAdjacentHTML("beforeend", row(t.dataset.s));
+      const clr0 = (fm) => {
+        $$("[contenteditable]", fm).forEach((x) => (x.textContent = ""));
+        $$("input:not([type=date])", fm).forEach((x) => (x.checked = false));
+      };
+      const setf = (fm, x, v) => {
+          const el = $(`[data-f=${x}]`, fm);
+          if (el) el.textContent = v || "";
+        },
+        getf = (fm, x) => {
+          const el = $(`[data-f=${x}]`, fm);
+          return el ? el.textContent.trim() : "";
+        };
+      const mode = (k) => {
+        const m = $(".md", fmOf(k));
+        if (m)
+          m.textContent = cur[k]
+            ? "Editing a saved record"
+            : "New record (not saved yet)";
+      };
+      function act(a) {
+        const k = tab,
+          fm = fmOf(k);
+        if (a == "print") print();
+        else if (a == "row") addTo($("table[data-s]", fm));
+        else if (a == "new") {
+          clr0(fm);
+          cur[k] = null;
+          C[k](fm);
+          mode(k);
+        } else if (a == "save") save(k);
+      }
+      async function save(k) {
+        const fm = fmOf(k);
+        if (!DB) {
+          toast("Hindi pa naka-configure ang Supabase (tingnan ang README).");
+          return;
+        }
+        const d = {
+          no: getf(fm, "no"),
+          date: getf(fm, "date"),
+          name: getf(fm, "name"),
+          amt: num($(".T", fm)),
+          v: $$("[contenteditable]", fm).map((x) => x.textContent),
+          k: $$("input:not([type=date])", fm).map((x) => x.checked),
+          n: $$("table[data-s]", fm).map((t) => R(t).length),
+        };
+        if (k == "dv")
+          ["ors", "uacs", "part", "chk", "chkd"].forEach(
+            (x) => (d[x] = getf(fm, x)),
+          );
+        if (!d.no) {
+          toast("Lagyan muna ng " + LBL[k] + " No.");
+          return;
+        }
+        const row = {
+          no: d.no,
+          date: d.date,
+          name: d.name,
+          amt: d.amt,
+          snap: { v: d.v, k: d.k, n: d.n },
+        };
+        if (k == "dv")
+          ["ors", "uacs", "part", "chk", "chkd"].forEach(
+            (x) => (row[x] = d[x]),
+          );
+        try {
+          const q = cur[k]
+            ? DB.from(TB[k]).update(row).eq("id", cur[k])
+            : DB.from(TB[k]).insert(row).select("id").single();
+          const { data, error } = await q;
+          if (error) throw error;
+          if (!cur[k]) cur[k] = data.id;
+          mode(k);
+          toast("Saved");
+          load(k);
+        } catch (x) {
+          toast("Hindi na-save: " + (x.message || x));
+        }
+      }
+      function openRec(k, d) {
+        const fm = fmOf(k);
+        clr0(fm);
+        cur[k] = d.id;
+        if (d.v) {
+          $$("table[data-s]", fm).forEach((t, i) => {
+            const n = d.n[i];
+            if (n == null) return;
+            while (R(t).length < n) addTo(t);
+            while (R(t).length > n) $("tbody", t).lastElementChild.remove();
+          });
+          $$("[contenteditable]", fm).forEach(
+            (x, i) => (x.textContent = d.v[i] ?? ""),
+          );
+          $$("input:not([type=date])", fm).forEach(
+            (x, i) => (x.checked = !!d.k[i]),
+          );
+        } else {
+          ["name", "no", "date"]
+            .concat(k == "dv" ? ["ors", "uacs", "part", "chk", "chkd"] : [])
+            .forEach((x) => setf(fm, x, d[x]));
+          if (k == "dv")
+            $("table[data-s] tbody tr", fm).cells[3].textContent = d.amt
+              ? fmt(+d.amt)
+              : "";
+        }
+        C[k](fm);
+        mode(k);
+        show(k);
+      }
+      async function delRec(k, d) {
+        if (!confirm("Burahin ang " + LBL[k] + " " + (d.no || "") + "?"))
+          return;
+        try {
+          const { error } = await DB.from(TB[k]).delete().eq("id", d.id);
+          if (error) throw error;
+          load(k);
+          if (cur[k] == d.id) cur[k] = null;
+          toast("Deleted");
+        } catch (x) {
+          toast("Hindi nabura: " + (x.message || x));
+        }
+      }
+      function renderRecs() {
+        const b = $("#rb");
+        b.textContent = "";
+        $$("#seg button").forEach((x) =>
+          x.classList.toggle("on", x.dataset.k == rk),
+        );
+        const L = [...RC[rk]].sort(
+          (a, c) =>
+            pd(c.date) - pd(a.date) || String(a.no).localeCompare(String(c.no)),
+        );
+        $("#rn").textContent = L.length
+          ? ""
+          : DB
+            ? "Wala pang saved na record. Mag-Save sa form."
+            : "Naka-offline ang database.";
+        L.forEach((d) => {
+          const r = b.insertRow();
+          [d.no, d.date, d.name, d.amt ? fmt(+d.amt) : ""].forEach((x, i) => {
+            const c = r.insertCell();
+            c.textContent = x || "";
+            if (i == 3) c.className = "r";
+          });
+          const c = r.insertCell();
+          [
+            ["Open", () => openRec(rk, d)],
+            ["Delete", () => delRec(rk, d)],
+          ].forEach(([n, fn]) => {
+            const bt = document.createElement("button");
+            bt.textContent = n;
+            bt.onclick = fn;
+            c.append(bt);
+          });
+        });
+      }
+      $("#seg").onclick = (ev) => {
+        if (ev.target.dataset.k) {
+          rk = ev.target.dataset.k;
+          renderRecs();
+        }
+      };
+      function renderRep() {
+        const a = pi($("#rf").value),
+          z = pi($("#rt").value) + 86399999,
+          hz = !!$("#rt").value;
+        const L = RC.dv
+          .filter((d) => {
+            const t = pd(d.chkd);
+            return t && (!a || t >= a) && (!hz || t <= z);
+          })
+          .sort(
+            (x, y) =>
+              pd(x.chkd) - pd(y.chkd) ||
+              String(x.chk).localeCompare(String(y.chk), undefined, {
+                numeric: true,
+              }),
+          );
+        const b = $("#rpb");
+        b.textContent = "";
+        let T = 0;
+        L.forEach((d) => {
+          T += +d.amt || 0;
+          const r = b.insertRow();
+          [
+            d.chkd,
+            d.chk,
+            d.no,
+            d.ors,
+            d.name,
+            d.uacs,
+            d.part,
+            d.amt ? fmt(+d.amt) : "",
+          ].forEach((x, i) => {
+            const c = r.insertCell();
+            c.textContent = x || "";
+            if (i == 7) c.className = "r";
+          });
+        });
+        $("#rtot").textContent = L.length ? fmt(T) : "";
+        const ts = L.map((d) => pd(d.chkd));
+        $("#per").textContent = ts.length
+          ? fd(Math.min(...ts)) + " to " + fd(Math.max(...ts))
+          : "No records yet";
+      }
+      addEventListener("input", (ev) => {
+        const fm = ev.target.closest && ev.target.closest(".form");
+        fm && C[fm.dataset.k](fm);
+      });
+      addEventListener("keydown", (ev) => {
+        const t = ev.target;
+        if (
+          ev.key == "Enter" &&
+          t.isContentEditable &&
+          !t.classList.contains("ml")
+        ) {
+          ev.preventDefault();
+          const n = t.tagName == "TD" && t.parentElement.nextElementSibling;
+          n &&
+            n.cells[t.cellIndex] &&
+            n.cells[t.cellIndex].isContentEditable &&
+            n.cells[t.cellIndex].focus();
+        }
+      });
+      addEventListener("paste", (ev) => {
+        if (ev.target.isContentEditable) {
+          ev.preventDefault();
+          document.execCommand(
+            "insertText",
+            false,
+            ev.clipboardData.getData("text/plain"),
+          );
+        }
+      });
+      ["pr", "po", "dv"].forEach(mode);
+      show("dv");
+      const SUPABASE_URL = "https://iilhohvlrfjlzxjwkeyd.supabase.co",
+        SUPABASE_KEY = "sb_publishable_FbNBErATTuwn_6CiLi6P0Q_EX5hxo33";
+      const TB = {
+        pr: "purchase_requests",
+        po: "purchase_orders",
+        dv: "disbursement_vouchers",
+      };
+      async function load(k) {
+        const { data, error } = await DB.from(TB[k])
+          .select("*")
+          .order("created_at");
+        if (error) {
+          toast("Load error: " + error.message);
+          return;
+        }
+        RC[k] = data.map((r) => ({ ...r, ...(r.snap || {}) }));
+        if (tab == "rec") renderRecs();
+        if (tab == "rep") renderRep();
+      }
+      if (window.supabase && !SUPABASE_URL.includes("YOUR-")) {
+        DB = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        ["pr", "po", "dv"].forEach(load);
+        $("#dbs").textContent = "Supabase connected";
+      } else $("#dbs").textContent = "Supabase not configured";
+    </script>
+  </body>
+</html>
